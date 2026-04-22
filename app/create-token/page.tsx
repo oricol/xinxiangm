@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTheme } from '@/lib/theme-context'
 import { POPULAR_CHAINS, TOKEN_TYPES } from '@/lib/contracts'
 import { useTokenDeployment, type TokenFormData } from '@/lib/useTokenDeployment'
 
-export default function CreateToken() {
+function CreateTokenContent() {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
   const searchParams = useSearchParams()
@@ -690,10 +690,18 @@ export default function CreateToken() {
             border: '1px solid rgba(239, 68, 68, 0.3)',
             color: '#ef4444',
           }}>
-            <strong>部署失败：</strong> {error?.message || '未知错误'}
+            <strong>部署失败：</strong> {error || '未知错误'}
           </div>
         )}
       </div>
     </main>
+  )
+}
+
+export default function CreateToken() {
+  return (
+    <Suspense fallback={<div>加载中...</div>}>
+      <CreateTokenContent />
+    </Suspense>
   )
 }

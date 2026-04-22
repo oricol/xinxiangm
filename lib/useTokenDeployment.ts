@@ -90,10 +90,15 @@ export function useTokenDeployment() {
 
     try {
       // 计算实际的供应量（考虑小数位数）
-      const actualSupply = BigInt(formData.totalSupply) * BigInt(10) ** BigInt(formData.decimals)
+      // 使用乘法代替幂运算以兼容 TypeScript 配置
+      let decimalsMultiplier = BigInt(1)
+      for (let i = 0; i < formData.decimals; i++) {
+        decimalsMultiplier *= BigInt(10)
+      }
+      const actualSupply = BigInt(formData.totalSupply) * decimalsMultiplier
 
       // 使用 wagmi 部署合约
-      const result = await deployContract({
+      await deployContract({
         abi: STANDARD_TOKEN_ABI,
         bytecode: STANDARD_TOKEN_BYTECODE,
         args: [
@@ -103,13 +108,6 @@ export function useTokenDeployment() {
           actualSupply,
         ],
       })
-
-      if (result) {
-        setState(prev => ({
-          ...prev,
-          txHash: result,
-        }))
-      }
     } catch (err: any) {
       console.error('部署失败:', err)
       setState(prev => ({
